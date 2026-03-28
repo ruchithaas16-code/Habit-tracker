@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automatic Habit Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>🌿 Automatic Daily Habit Tracker</h1>
+        <p>Your daily routine is set — stay consistent and reach your goals!</p>
+
+        <form action="/add" method="POST" class="add-form">
+            <input type="text" name="habit" placeholder="Add a new custom habit..." required>
+            <input type="time" name="time">
+            <button type="submit">➕ Add</button>
+        </form>
+
+        <div class="habit-list">
+            {% for habit in habits %}
+            <div class="habit-item {{ 'completed' if habit[2] == 'Completed' else '' }}">
+                <div>
+                    <strong>{{ habit[1] }}</strong>
+                    {% if habit[4] %}
+                        <small>⏰ {{ habit[4] }}</small>
+                    {% endif %}
+                </div>
+                <div>
+                    {% if habit[2] != 'Completed' %}
+                        <button class="complete-btn" data-id="{{ habit[0] }}">✅ Done</button>
+                    {% endif %}
+                    <button class="delete-btn" data-id="{{ habit[0] }}">🗑 Delete</button>
+                </div>
+            </div>
+            {% else %}
+                <p>No habits yet — your routine will auto-load soon!</p>
+            {% endfor %}
+        </div>
+    </div>
+
+       <script>
+    // Delete habit
+    document.querySelectorAll(".delete-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-id");
+
+            const response = await fetch(/delete/${id}, {
+                method: "POST"
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                location.reload(); // Refresh after delete
+            }
+        });
+    });
+</script>
+    </script>
+</body>
+</html>
